@@ -1,17 +1,17 @@
+import { PALETTE } from "../../shared/palette";
+import { soundEngine } from "../../shared/sound";
 import {
   GABRIEL_RUN_SPEED,
   LANES,
   MAX_LIVES,
   MUG_SLIDE_SPEED,
-  PALETTE,
   PIN_LIFETIME,
   POUR_COOLDOWN,
   PUSHBACK_SPEED,
   type CustomerKind,
-  type GameSnapshot,
   type TapperGameState,
+  type TapperSnapshot,
 } from "./types";
-import { soundEngine } from "./sound";
 
 export interface HeldInput {
   left: boolean;
@@ -28,7 +28,7 @@ const CUSTOMER_TYPES: ReadonlyArray<{
   { kind: "client", points: 200, speedMul: 1.24 },
 ];
 
-export function createInitialGameState(): TapperGameState {
+export function createInitialTapperState(): TapperGameState {
   const startLane = 0;
   return {
     phase: "title",
@@ -71,19 +71,18 @@ export function createInitialGameState(): TapperGameState {
   };
 }
 
-export function startNewGame(state: TapperGameState): void {
-  const fresh = createInitialGameState();
+export function startTapperGame(state: TapperGameState): void {
+  const fresh = createInitialTapperState();
   Object.assign(state, fresh);
   state.phase = "playing";
   state.spawnTimer = 0.35;
   soundEngine.playCoinStart();
-  soundEngine.setBgmActive(true);
-  // Spawn an immediate first customer so action starts right away
+  soundEngine.setBgmActive(true, "tapper");
   spawnCustomer(state, 1);
 }
 
-export function returnToTitle(state: TapperGameState): void {
-  const fresh = createInitialGameState();
+export function returnTapperToTitle(state: TapperGameState): void {
+  const fresh = createInitialTapperState();
   Object.assign(state, fresh);
   state.phase = "title";
   soundEngine.setBgmActive(false);
@@ -94,7 +93,6 @@ export function teleportGabriel(state: TapperGameState, delta: -1 | 1): void {
   const oldLane = state.gabriel.lane;
   const nextLane = Math.max(0, Math.min(LANES.length - 1, oldLane + delta));
   if (nextLane === oldLane) {
-    // Even if already at top/bottom lane, if Gabriel was out on the counter, snap him back to tap
     const homeX = LANES[oldLane].rightX - 4;
     if (Math.abs(state.gabriel.x - homeX) > 6) {
       addTeleportFlash(state, oldLane, state.gabriel.x);
@@ -122,7 +120,6 @@ export function slideReviewMug(state: TapperGameState): void {
   const laneCfg = LANES[state.gabriel.lane];
   const homeX = laneCfg.rightX - 4;
 
-  // If Gabriel was running down the lane for a Gold Pin, snap him cleanly back to the tap dispenser
   if (Math.abs(state.gabriel.x - homeX) > 6) {
     addTeleportFlash(state, state.gabriel.lane, state.gabriel.x);
     state.gabriel.x = homeX;
@@ -141,30 +138,28 @@ export function slideReviewMug(state: TapperGameState): void {
     sparkleTimer: 0,
   });
 
-  // Tap pour golden fizz sparkles
-  spawnBurst(state, mugX + 4, laneCfg.y - 10, 6, [
-    PALETTE.goldGlow,
-    PALETTE.goldBright,
-    PALETTE.tealBright,
-  ], 65);
+  spawnBurst(
+    state,
+    mugX + 4,
+    laneCfg.y - 10,
+    6,
+    [PALETTE.goldGlow, PALETTE.goldBright, PALETTE.tealBright],
+    65
+  );
 
   soundEngine.playSlideReview();
 }
 
-export function stepGame(
+export function stepTapper(
   state: TapperGameState,
   dt: number,
   held: HeldInput
 ): void {
   const clampedDt = Math.min(0.05, Math.max(0.001, dt));
   state.time += clampedDt;
-
-  // Always animate particles, popups, flashes, and screen shake
   updateEffects(state, clampedDt);
 
-  if (state.phase === "title" || state.phase === "gameOver") {
-    return;
-  }
+  if (state.phase === "title" || state.phase === "gameOver") return;
 
   if (state.phase === "lifeLost") {
     state.phaseTimer -= clampedDt;
@@ -188,19 +183,15 @@ export function stepGame(
     return;
   }
 
-  // === PLAYING PHASE ===
   if (state.gabriel.pourTimer > 0) {
     state.gabriel.pourTimer = Math.max(0, state.gabriel.pourTimer - clampedDt);
   }
 
   if (state.comboTimer > 0) {
     state.comboTimer -= clampedDt;
-    if (state.comboTimer <= 0) {
-      state.combo = 0;
-    }
+    if (state.comboTimer <= 0) state.combo = 0;
   }
 
-  // Handle Gabriel running left/right along the current counter lane for Gold Map Pins
   const curLane = LANES[state.gabriel.lane];
   const minRunX = curLane.leftX + 18;
   const maxRunX = curLane.rightX - 4;
@@ -219,13 +210,11 @@ export function stepGame(
   } else {
     state.gabriel.running = false;
     state.gabriel.animTimer += clampedDt * 3;
-    // Face left toward incoming customers when standing at the tap
     if (Math.abs(state.gabriel.x - maxRunX) <= 6) {
       state.gabriel.facing = "left";
     }
   }
 
-  // Spawn impatient customers up to the wave quota
   const remainingToSpawn = state.waveQuota - state.totalSpawnedInWave;
   if (remainingToSpawn > 0) {
     state.spawnTimer -= clampedDt;
@@ -241,12 +230,10 @@ export function stepGame(
     }
   }
 
-  // Update Gold Map Pins (tips) & check collection by Gabriel
   for (let i = state.pins.length - 1; i >= 0; i--) {
     const pin = state.pins[i];
     pin.life -= clampedDt;
     pin.bobPhase += clampedDt * 6;
-
     if (pin.life <= 0) {
       state.pins.splice(i, 1);
       continue;
@@ -259,19 +246,20 @@ export function stepGame(
       const laneY = LANES[pin.lane].y;
       state.score += pin.points;
       state.pinsCollected += 1;
-      spawnBurst(state, pin.x, laneY - 12, 16, [
-        PALETTE.goldGlow,
-        PALETTE.goldBright,
-        PALETTE.tealBright,
-        PALETTE.cream,
-      ], 110);
+      spawnBurst(
+        state,
+        pin.x,
+        laneY - 12,
+        16,
+        [PALETTE.goldGlow, PALETTE.goldBright, PALETTE.tealBright, PALETTE.cream],
+        110
+      );
       addPopup(state, pin.x, laneY - 22, `+${pin.points} PIN!`, PALETTE.goldGlow);
       soundEngine.playCollectGoldPin();
       state.pins.splice(i, 1);
     }
   }
 
-  // Update sliding 5-Star Review Mugs
   for (let i = state.mugs.length - 1; i >= 0; i--) {
     const mug = state.mugs[i];
     const laneCfg = LANES[mug.lane];
@@ -293,7 +281,6 @@ export function stepGame(
       });
     }
 
-    // Check collision with the rightmost marching customer in this lane
     let hitCustomer = null;
     for (const c of state.customers) {
       if (c.lane !== mug.lane || c.state !== "marching") continue;
@@ -305,22 +292,25 @@ export function stepGame(
     }
 
     if (hitCustomer) {
-      // Customer catches glowing 5-Star Review mug and gets pushed off the left side!
       hitCustomer.state = "pushedBack";
       state.mugs.splice(i, 1);
 
       state.combo += 1;
       state.comboTimer = 2.6;
-      const comboBonus = state.combo > 1 ? Math.min(200, (state.combo - 1) * 50) : 0;
+      const comboBonus =
+        state.combo > 1 ? Math.min(200, (state.combo - 1) * 50) : 0;
       const awarded = hitCustomer.points + comboBonus;
       state.score += awarded;
 
       const laneY = laneCfg.y;
-      spawnBurst(state, hitCustomer.x, laneY - 14, 14, [
-        PALETTE.goldGlow,
-        PALETTE.goldBright,
-        PALETTE.tealBright,
-      ], 95);
+      spawnBurst(
+        state,
+        hitCustomer.x,
+        laneY - 14,
+        14,
+        [PALETTE.goldGlow, PALETTE.goldBright, PALETTE.tealBright],
+        95
+      );
 
       const label =
         state.combo >= 3
@@ -329,28 +319,25 @@ export function stepGame(
       addPopup(state, hitCustomer.x, laneY - 24, label, PALETTE.goldBright);
       soundEngine.playSatisfyCustomer(state.combo);
 
-      // Customers occasionally leave a Gold Map Pin (tip) on the counter!
-      if (!hitCustomer.hasDroppedPin) {
-        const dropChance = 0.34;
-        if (Math.random() < dropChance) {
-          maybeSpawnGoldPin(state, hitCustomer.lane, hitCustomer.x);
-          hitCustomer.hasDroppedPin = true;
-        }
+      if (!hitCustomer.hasDroppedPin && Math.random() < 0.34) {
+        maybeSpawnGoldPin(state, hitCustomer.lane, hitCustomer.x);
+        hitCustomer.hasDroppedPin = true;
       }
       continue;
     }
 
-    // Did mug slide all the way down an empty lane and shatter at the left end?
     if (mug.x <= laneCfg.leftX + 5) {
       state.mugs.splice(i, 1);
       state.shatterLane = mug.lane;
       state.shatterX = laneCfg.leftX + 6;
-      spawnBurst(state, laneCfg.leftX + 8, laneCfg.y - 6, 24, [
-        PALETTE.goldGlow,
-        PALETTE.goldBright,
-        PALETTE.cream,
-        PALETTE.danger,
-      ], 140);
+      spawnBurst(
+        state,
+        laneCfg.leftX + 8,
+        laneCfg.y - 6,
+        24,
+        [PALETTE.goldGlow, PALETTE.goldBright, PALETTE.cream, PALETTE.danger],
+        140
+      );
       addPopup(
         state,
         laneCfg.leftX + 44,
@@ -364,7 +351,6 @@ export function stepGame(
     }
   }
 
-  // Update Customers (marching right OR pushed back off left edge)
   for (let i = state.customers.length - 1; i >= 0; i--) {
     const c = state.customers[i];
     const laneCfg = LANES[c.lane];
@@ -379,29 +365,20 @@ export function stepGame(
       continue;
     }
 
-    // Marching steadily rightward
     c.x += c.speed * clampedDt;
     c.animTimer += clampedDt * (6 + c.speed * 0.06);
     const span = Math.max(1, laneCfg.rightX - laneCfg.leftX);
     c.impatientLevel = Math.max(0, Math.min(1, (c.x - laneCfg.leftX) / span));
 
-    // Check if customer collided with Gabriel while Gabriel is running down the lane
     const gabrielOutOnLane =
       c.lane === state.gabriel.lane &&
       Math.abs(state.gabriel.x - (laneCfg.rightX - 4)) > 12;
     if (gabrielOutOnLane && Math.abs(c.x - state.gabriel.x) <= 15) {
-      addPopup(
-        state,
-        c.x,
-        laneCfg.y - 24,
-        "1-STAR REVIEW!",
-        PALETTE.dangerGlow
-      );
+      addPopup(state, c.x, laneCfg.y - 24, "1-STAR REVIEW!", PALETTE.dangerGlow);
       triggerLifeLoss(state, "IMPATIENT CUSTOMER CAUGHT GABRIEL!");
       return;
     }
 
-    // Check if customer reached Agent Gabriel at the right end of the counter
     if (c.x >= laneCfg.rightX - 18) {
       state.gabriel.lane = c.lane;
       state.gabriel.x = laneCfg.rightX - 4;
@@ -417,7 +394,6 @@ export function stepGame(
     }
   }
 
-  // Check if Wave is cleared!
   if (
     state.totalSpawnedInWave >= state.waveQuota &&
     state.customers.length === 0
@@ -434,7 +410,6 @@ export function stepGame(
       `SHIFT ${state.wave} CLEAR! +${waveBonus}`,
       PALETTE.goldGlow
     );
-    // Celebratory fireworks
     for (let k = 0; k < 4; k++) {
       spawnBurst(
         state,
@@ -451,8 +426,6 @@ export function stepGame(
 
 function spawnCustomer(state: TapperGameState, forcedLane?: number): void {
   if (state.totalSpawnedInWave >= state.waveQuota) return;
-
-  // Pick a lane that doesn't already have a customer right at the doorway
   const candidates: number[] = [];
   for (let laneIdx = 0; laneIdx < LANES.length; laneIdx++) {
     const laneCfg = LANES[laneIdx];
@@ -474,8 +447,6 @@ function spawnCustomer(state: TapperGameState, forcedLane?: number): void {
 
   const laneCfg = LANES[lane];
   const spec = CUSTOMER_TYPES[Math.floor(Math.random() * CUSTOMER_TYPES.length)];
-
-  // Speed increases steadily each wave while remaining fair and playable
   const baseSpeed = 27 + (state.wave - 1) * 5.2;
   const speed = baseSpeed * spec.speedMul * (0.92 + Math.random() * 0.16);
 
@@ -502,7 +473,6 @@ function maybeSpawnGoldPin(
   rawX: number
 ): void {
   const laneCfg = LANES[lane];
-  // Limit to 1 active pin per lane so the counter stays clean and legible
   if (state.pins.some((p) => p.lane === lane)) return;
   const clampedX = Math.max(
     laneCfg.leftX + 34,
@@ -536,7 +506,6 @@ function triggerLifeLoss(state: TapperGameState, reason: string): void {
 }
 
 function resetAfterLifeLoss(state: TapperGameState): void {
-  // Refund unserved spawned customers so wave quota stays accurate
   const unserved = state.customers.filter((c) => c.state === "marching").length;
   state.totalSpawnedInWave = Math.max(
     state.servedInWave,
@@ -577,12 +546,7 @@ function addTeleportFlash(
   lane: number,
   x: number
 ): void {
-  state.teleportFlashes.push({
-    lane,
-    x,
-    life: 0.18,
-    maxLife: 0.18,
-  });
+  state.teleportFlashes.push({ lane, x, life: 0.18, maxLife: 0.18 });
 }
 
 function spawnBurst(
@@ -618,23 +582,12 @@ function addPopup(
   text: string,
   color: string
 ): void {
-  state.popups.push({
-    x,
-    y,
-    text,
-    color,
-    life: 0.95,
-    maxLife: 0.95,
-  });
+  state.popups.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
 }
 
 function updateEffects(state: TapperGameState, dt: number): void {
-  if (state.shakeTimer > 0) {
-    state.shakeTimer = Math.max(0, state.shakeTimer - dt);
-  }
-  if (state.flashTimer > 0) {
-    state.flashTimer = Math.max(0, state.flashTimer - dt);
-  }
+  if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+  if (state.flashTimer > 0) state.flashTimer = Math.max(0, state.flashTimer - dt);
 
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
@@ -644,20 +597,17 @@ function updateEffects(state: TapperGameState, dt: number): void {
     p.life -= dt;
     if (p.life <= 0) state.particles.splice(i, 1);
   }
-
   for (let i = state.popups.length - 1; i >= 0; i--) {
     const pop = state.popups[i];
     pop.y -= 26 * dt;
     pop.life -= dt;
     if (pop.life <= 0) state.popups.splice(i, 1);
   }
-
   for (let i = state.teleportFlashes.length - 1; i >= 0; i--) {
     const tf = state.teleportFlashes[i];
     tf.life -= dt;
     if (tf.life <= 0) state.teleportFlashes.splice(i, 1);
   }
-
   for (let i = state.doorFlashes.length - 1; i >= 0; i--) {
     const df = state.doorFlashes[i];
     df.timer -= dt;
@@ -665,15 +615,10 @@ function updateEffects(state: TapperGameState, dt: number): void {
   }
 }
 
-export function getSnapshot(
-  state: TapperGameState,
-  topScore: number,
-  lowestBoardScore: number
-): GameSnapshot {
+export function getTapperSnapshot(state: TapperGameState): TapperSnapshot {
   return {
     phase: state.phase,
     score: state.score,
-    highScore: Math.max(topScore, state.score),
     lives: state.lives,
     wave: state.wave,
     servedInWave: state.servedInWave,
@@ -681,6 +626,5 @@ export function getSnapshot(
     combo: state.combo,
     pinsCollected: state.pinsCollected,
     lastLossReason: state.lastLossReason,
-    isNewHighScore: state.score > 0 && state.score > lowestBoardScore,
   };
 }

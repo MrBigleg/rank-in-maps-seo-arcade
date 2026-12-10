@@ -1,3 +1,5 @@
+import { PALETTE } from "../../shared/palette";
+
 export type GamePhase =
   | "title"
   | "playing"
@@ -6,16 +8,15 @@ export type GamePhase =
   | "gameOver";
 
 export type CustomerKind = "shopper" | "diner" | "client";
-
 export type CustomerState = "marching" | "pushedBack";
 
 export interface LaneConfig {
   index: number;
   tierLabel: string;
   tierBadge: string;
-  y: number; // Counter top Y coordinate in 480x360 canvas
-  leftX: number; // Left doorway edge (perspective)
-  rightX: number; // Right tap station edge (perspective)
+  y: number;
+  leftX: number;
+  rightX: number;
   accentColor: string;
 }
 
@@ -28,7 +29,7 @@ export interface Customer {
   state: CustomerState;
   animTimer: number;
   points: number;
-  impatientLevel: number; // 0..1 based on progress across lane
+  impatientLevel: number;
   hasDroppedPin: boolean;
 }
 
@@ -36,7 +37,7 @@ export interface ReviewMug {
   id: number;
   lane: number;
   x: number;
-  speed: number; // Negative (moving left)
+  speed: number;
   sparkleTimer: number;
 }
 
@@ -83,12 +84,6 @@ export interface DoorFlash {
   timer: number;
 }
 
-export interface HighScoreEntry {
-  initials: string;
-  score: number;
-  wave: number;
-}
-
 export interface GabrielState {
   lane: number;
   x: number;
@@ -99,10 +94,9 @@ export interface GabrielState {
   shocked: boolean;
 }
 
-export interface GameSnapshot {
+export interface TapperSnapshot {
   phase: GamePhase;
   score: number;
-  highScore: number;
   lives: number;
   wave: number;
   servedInWave: number;
@@ -110,7 +104,6 @@ export interface GameSnapshot {
   combo: number;
   pinsCollected: number;
   lastLossReason: string;
-  isNewHighScore: boolean;
 }
 
 export interface TapperGameState {
@@ -145,39 +138,6 @@ export interface TapperGameState {
   nextEntityId: number;
 }
 
-// 480x360 crisp 4:3 arcade CRT resolution
-export const CANVAS_W = 480;
-export const CANVAS_H = 360;
-
-// 1983 Dark Navy, Teal & Gold Arcade Palette
-export const PALETTE = {
-  bgDeep: "#050b18",
-  navyDark: "#0a162e",
-  navyMid: "#122447",
-  navyLight: "#1e3a6e",
-  tealDark: "#0b4f5c",
-  tealMid: "#0d9488",
-  tealBright: "#2dd4bf",
-  tealGlow: "#99f6e4",
-  goldDark: "#92400e",
-  goldMid: "#d97706",
-  goldBright: "#fbbf24",
-  goldGlow: "#fef08a",
-  cream: "#f8fafc",
-  muted: "#94a3b8",
-  danger: "#ef4444",
-  dangerGlow: "#fca5a5",
-  coral: "#fb7185",
-  woodDark: "#1b2845",
-  woodTop: "#274060",
-  woodHighlight: "#385b85",
-  skin: "#f6c9a0",
-  skinShadow: "#d49a6a",
-  hair: "#1e1b2e",
-} as const;
-
-// 4 Horizontal Google Maps Ranking Tier Counter Lanes
-// Classic 1983 Tapper subtle perspective widening top -> bottom
 export const LANES: readonly LaneConfig[] = [
   {
     index: 0,
@@ -217,9 +177,9 @@ export const LANES: readonly LaneConfig[] = [
   },
 ];
 
-export const GABRIEL_RUN_SPEED = 215; // px/sec along counter
-export const MUG_SLIDE_SPEED = 315; // px/sec right -> left
-export const PUSHBACK_SPEED = 330; // px/sec pushed back left
-export const POUR_COOLDOWN = 0.17; // seconds
-export const PIN_LIFETIME = 8.5; // seconds
+export const GABRIEL_RUN_SPEED = 215;
+export const MUG_SLIDE_SPEED = 315;
+export const PUSHBACK_SPEED = 330;
+export const POUR_COOLDOWN = 0.17;
+export const PIN_LIFETIME = 8.5;
 export const MAX_LIVES = 3;

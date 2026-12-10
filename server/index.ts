@@ -16,6 +16,7 @@ import {
   isImageModel,
   timingSafeTokenEqual,
 } from "./gemini-proxy";
+import { createMapsProxyRouter } from "./maps-proxy";
 
 function stripHttpOptions(val: any): any {
   if (!val || typeof val !== "object") return val;
@@ -234,8 +235,9 @@ async function startServer(): Promise<void> {
     res.json({ adminToken });
   });
 
-  // Mount Gemini proxy at /api/gemini BEFORE static / Vite middleware
+  // Mount Gemini and Google Maps Platform proxies BEFORE static / Vite middleware
   app.use("/api/gemini", createGeminiProxyRouter());
+  app.use("/api/maps", createMapsProxyRouter());
 
   const distDir = path.join(rootDir, "dist");
   const distIndexHtml = path.join(distDir, "index.html");
