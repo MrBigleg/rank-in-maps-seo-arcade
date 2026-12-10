@@ -126,6 +126,25 @@ const SEED_ENTRIES: readonly ConvexLeaderboardEntry[] = [
     wave: 1,
     createdAt: 1700000010000,
   },
+  // Seeded classic cartridge scores
+  { id: "seed-def-1", userId: "agent-gabriel", agentTag: "GAB", gameId: "defender", score: 1850, academyModule: 4, wave: 4, createdAt: 1700000011000 },
+  { id: "seed-def-2", userId: "agent-emp", agentTag: "EMP", gameId: "defender", score: 1200, academyModule: 4, wave: 3, createdAt: 1700000012000 },
+  { id: "seed-def-3", userId: "agent-seo", agentTag: "SEO", gameId: "defender", score: 750, academyModule: 4, wave: 2, createdAt: 1700000013000 },
+  { id: "seed-dkg-1", userId: "agent-gabriel", agentTag: "GAB", gameId: "donkeykong", score: 920, academyModule: 5, wave: 4, createdAt: 1700000014000 },
+  { id: "seed-dkg-2", userId: "agent-pin", agentTag: "PIN", gameId: "donkeykong", score: 610, academyModule: 5, wave: 3, createdAt: 1700000015000 },
+  { id: "seed-dkg-3", userId: "agent-map", agentTag: "MAP", gameId: "donkeykong", score: 340, academyModule: 5, wave: 2, createdAt: 1700000016000 },
+  { id: "seed-frg-1", userId: "agent-gabriel", agentTag: "GAB", gameId: "frogger", score: 1140, academyModule: 6, wave: 3, createdAt: 1700000017000 },
+  { id: "seed-frg-2", userId: "agent-nav", agentTag: "NAV", gameId: "frogger", score: 720, academyModule: 6, wave: 2, createdAt: 1700000018000 },
+  { id: "seed-frg-3", userId: "agent-top", agentTag: "TOP", gameId: "frogger", score: 420, academyModule: 6, wave: 1, createdAt: 1700000019000 },
+  { id: "seed-pac-1", userId: "agent-gabriel", agentTag: "GAB", gameId: "pacman", score: 2450, academyModule: 7, wave: 3, createdAt: 1700000020000 },
+  { id: "seed-pac-2", userId: "agent-kwd", agentTag: "KWD", gameId: "pacman", score: 1620, academyModule: 7, wave: 2, createdAt: 1700000021000 },
+  { id: "seed-pac-3", userId: "agent-loc", agentTag: "LOC", gameId: "pacman", score: 980, academyModule: 7, wave: 1, createdAt: 1700000022000 },
+  { id: "seed-dig-1", userId: "agent-gabriel", agentTag: "GAB", gameId: "digdug", score: 1960, academyModule: 8, wave: 3, createdAt: 1700000023000 },
+  { id: "seed-dig-2", userId: "agent-aud", agentTag: "AUD", gameId: "digdug", score: 1280, academyModule: 8, wave: 2, createdAt: 1700000024000 },
+  { id: "seed-dig-3", userId: "agent-gmb", agentTag: "GMB", gameId: "digdug", score: 690, academyModule: 8, wave: 1, createdAt: 1700000025000 },
+  { id: "seed-cen-1", userId: "agent-gabriel", agentTag: "GAB", gameId: "centipede", score: 880, academyModule: 9, wave: 3, createdAt: 1700000026000 },
+  { id: "seed-cen-2", userId: "agent-rev", agentTag: "REV", gameId: "centipede", score: 540, academyModule: 9, wave: 2, createdAt: 1700000027000 },
+  { id: "seed-cen-3", userId: "agent-shd", agentTag: "SHD", gameId: "centipede", score: 310, academyModule: 9, wave: 1, createdAt: 1700000028000 },
 ];
 
 function getConvexUrl(): string {
@@ -164,7 +183,10 @@ function readAllLocalScores(): ConvexLeaderboardEntry[] {
     if (!Array.isArray(parsed) || parsed.length === 0) {
       return [...SEED_ENTRIES];
     }
-    return parsed as ConvexLeaderboardEntry[];
+    const existing = parsed as ConvexLeaderboardEntry[];
+    const seenGames = new Set(existing.map((e) => e.gameId));
+    const missingSeeds = SEED_ENTRIES.filter((s) => !seenGames.has(s.gameId));
+    return missingSeeds.length > 0 ? [...existing, ...missingSeeds] : existing;
   } catch {
     return [...SEED_ENTRIES];
   }
@@ -260,7 +282,7 @@ export async function submitLeaderboardScore(input: {
   const existing = readAllLocalScores();
   const next = [...existing, record]
     .sort((a, b) => b.score - a.score)
-    .slice(0, 60);
+    .slice(0, 120);
   writeAllLocalScores(next);
 
   // Sync to Convex if configured
@@ -291,7 +313,9 @@ export async function submitLeaderboardScore(input: {
 }
 
 // === ACADEMY MODULE UNLOCK PROGRESSION ===
-// Modules 1 & 2 unlocked by default so both built games (Tapper & Paperboy) are immediately playable
+// Built modules (Tapper, Paperboy + all 6 adapted classic cartridges) unlocked by default
+const DEFAULT_UNLOCKED_MODULES = [1, 2, 4, 5, 6, 7, 8, 9] as const;
+
 export function getUnlockedModules(): number[] {
   try {
     if (typeof window !== "undefined" && window.localStorage) {
@@ -299,7 +323,10 @@ export function getUnlockedModules(): number[] {
       if (raw) {
         const arr = JSON.parse(raw);
         if (Array.isArray(arr) && arr.length > 0) {
-          const set = new Set<number>([1, 2, ...arr.map(Number).filter((n) => n >= 1 && n <= 12)]);
+          const set = new Set<number>([
+            ...DEFAULT_UNLOCKED_MODULES,
+            ...arr.map(Number).filter((n) => n >= 1 && n <= 12),
+          ]);
           return Array.from(set).sort((a, b) => a - b);
         }
       }
@@ -307,7 +334,7 @@ export function getUnlockedModules(): number[] {
   } catch {
     // ignore
   }
-  return [1, 2];
+  return [...DEFAULT_UNLOCKED_MODULES];
 }
 
 export function unlockAcademyModule(moduleNumber: number): number[] {

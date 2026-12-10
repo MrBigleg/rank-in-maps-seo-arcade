@@ -77,24 +77,24 @@ Players unlock each notoriously hard 1980s arcade classic as they complete **Ran
 - [ ] **Game 3: Q\*bert (1982)** — *Module 3: Geo-Grid Dominance* (`src/games/qbert/`)
   - **Core Loop**: Hop across an isometric 7x7 Local Falcon-style Geo-Grid overlaid on a real neighbourhood map, flipping red tiles (`#20+` rank) to green (`#1 Map Pack`) while dodging Coily (spam competitors).
   - **Maps Integration**: Real neighborhood Geo-Grid tile + landmark pins via `/api/maps/geo-grid` & `/api/maps/static-tile`.
-- [ ] **Game 4: Defender (1981)** — *Module 4: Spam Fighting* (`src/games/defender/`)
-  - **Core Loop**: Fly over a real local city skyline generated from Google Maps Places data, rescuing kidnapped "Verified Listings" from keyword-stuffing UFOs before they mutate into spam.
-  - **Maps Integration**: Local business density & skyline landmarks via Places API.
-- [ ] **Game 5: Donkey Kong (1981)** — *Module 5: Multi-Location Mastery* (`src/games/donkeykong/`)
-  - **Core Loop**: Climb a multi-location franchise tower to rescue the `#1 Knowledge Panel` while dodging rolling "Duplicate Listing" barrels and "Suspension" fireballs.
-  - **Maps Integration**: Multi-location branch names sourced from regional Places clusters.
-- [ ] **Game 6: Frogger (1981)** — *Module 6: Customer Journey & Directions* (`src/games/frogger/`)
-  - **Core Loop**: Guide local searchers across multi-lane traffic ("Competitor Ads", "Broken Links") and river logs ("Google Map Pack Pins") to reach the physical storefront.
-  - **Maps Integration**: Route leg names & neighborhood road labels.
-- [ ] **Game 7: Pac-Man (1980)** — *Module 7: Local Radius Sweep* (`src/games/pacman/`)
-  - **Core Loop**: Navigate a real Google Maps street grid maze, gobbling up local keywords and "5-Star Power Pellets" to turn competitor ghosts blue.
-  - **Maps Integration**: Street-block maze topology inspired by queried city blocks.
-- [ ] **Game 8: Dig Dug (1982)** — *Module 8: Deep Technical & Schema Audit* (`src/games/digdug/`)
-  - **Core Loop**: Tunnel beneath a local business district to pump up and pop buried "Duplicate GMBs" and "Bad Schema" monsters before they surface.
-  - **Maps Integration**: District street layer above the subterranean audit grid.
-- [ ] **Game 9: Centipede (1980)** — *Module 9: Review Bomb Defence* (`src/games/centipede/`)
-  - **Core Loop**: Blast segmented "Fake 1-Star Review" centipedes winding down through a field of "Verified Reviews" before they reach your profile at the bottom.
-  - **Maps Integration**: Local category review signals & verified storefront shield.
+- [x] **Game 4: Defender (1981)** — *Module 4: Spam Fighting* (`src/games/classics/carts/defenderCart.ts`, adapted from `engine/games/shooter.js`)
+  - **Core Loop**: Pilot Agent Gabriel's interceptor over a dark-navy local skyline blasting Keyword-Stuffing UFOs, Diver Scrapers, and Armored Spam Bosses with 5-Star Spread cells and an EMP Spam Filter pulse.
+  - **Maps Integration**: Local skyline silhouette & Spam Fighting framing.
+- [x] **Game 5: Donkey Kong (1981)** — *Module 5: Multi-Location Mastery* (`src/games/classics/carts/donkeyKongCart.ts`, adapted from `engine/games/platformer.js`)
+  - **Core Loop**: Climb moving steel-teal franchise girders with double-jumps, wall-jumps, and air-dashes, stomping patrolling Duplicate Listing bugs and outrunning rising Suspension Lava to reach the `#1 Panel` flag.
+  - **Maps Integration**: Multi-location franchise tower progression & Gold Map Pins.
+- [x] **Game 6: Frogger (1981)** — *Module 6: Customer Journey & Directions* (`src/games/classics/carts/froggerCart.ts`, adapted from `engine/games/runner.js`)
+  - **Core Loop**: Sprint down a midnight Maps boulevard double-jumping, fast-slamming, and Map-Surging over Competitor boulders, stacked 404 Broken-Link crates, and Ad Drones while chaining Gold Map Pin combos.
+  - **Maps Integration**: Route boulevard framing & storefront journey milestones.
+- [x] **Game 7: Pac-Man (1980)** — *Module 7: Local Radius Sweep* (`src/games/classics/carts/pacmanCart.ts`, adapted from `engine/games/maze.js`)
+  - **Core Loop**: Navigate a 2-stage 19×11 street-grid maze gobbling local keywords, dashing around corners, grabbing bonus Gold Map Pins, and using 5-Star Power Pellets to outrank frightened Competitor Ghosts.
+  - **Maps Integration**: Local street-block grid topology & radius sweep stages.
+- [x] **Game 8: Dig Dug (1982)** — *Module 8: Deep Technical & Schema Audit* (`src/games/classics/carts/digdugCart.ts`, adapted from `engine/games/breakout.js`)
+  - **Core Loop**: Smash through 3 layered patterns of Bad Schema & armored Duplicate GMB blocks with glowing 5-Star Audit Balls, timed `AUDIT SMASH` piercing strikes, and `MULTI` / `WIDE` tool drops.
+  - **Maps Integration**: Technical audit layer framing & Duplicate GMB demolition.
+- [x] **Game 9: Centipede (1980)** — *Module 9: Review Bomb Defence* (`src/games/classics/carts/centipedeCart.ts`, adapted from `engine/games/dodger.js`)
+  - **Core Loop**: Phase-dash through falling Fake 1-Star Review bombs, Spam Seekers, and laser-telegraphed Algorithm Crushers, racking up close-dodge bonuses while collecting Verified 5-Star Badges and GBP Shields.
+  - **Maps Integration**: Category review shield signals & 5-Star review defence.
 - [ ] **Game 10: BurgerTime (1982)** — *Module 10: Profile Completeness Stack* (`src/games/burgertime/`)
   - **Core Loop**: Walk across giant ingredients (Categories, Hours, Photos, Q&A, Services) to drop and stack a complete `#1 Google Business Profile` while dodging "Unverified Edit" hotdogs and eggs.
   - **Maps Integration**: Real local business category checklist from Places types.

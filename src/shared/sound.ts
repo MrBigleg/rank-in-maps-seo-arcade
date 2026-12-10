@@ -6,7 +6,7 @@
 const MUTE_KEY = "rankinmaps:arcade:mute";
 const BGM_KEY = "rankinmaps:arcade:bgm";
 
-export type BgmTrack = "tapper" | "paperboy";
+export type BgmTrack = "tapper" | "paperboy" | "classic";
 
 // Tapper 1983 ragtime-inspired 8-bit groove
 const TAPPER_LEAD: readonly number[] = [
@@ -36,6 +36,21 @@ const PAPERBOY_BASS: readonly number[] = [
   164.81, 246.94, 164.81, 246.94, 220.0, 164.81, 220.0, 164.81,
   146.83, 220.0, 185.0, 220.0, 196.0, 246.94, 220.0, 196.0,
   164.81, 196.0, 220.0, 164.81, 146.83, 185.0, 220.0, 146.83,
+];
+
+// Classic 1982 neon synth-arcade pulse loop (D minor / F major)
+const CLASSIC_LEAD: readonly number[] = [
+  440.0, 0, 523.25, 587.33, 0, 659.25, 587.33, 523.25,
+  440.0, 0, 392.0, 440.0, 523.25, 0, 392.0, 0,
+  587.33, 0, 659.25, 698.46, 0, 880.0, 698.46, 659.25,
+  587.33, 523.25, 440.0, 523.25, 587.33, 0, 0, 0,
+];
+
+const CLASSIC_BASS: readonly number[] = [
+  146.83, 146.83, 220.0, 146.83, 174.61, 174.61, 220.0, 174.61,
+  130.81, 130.81, 196.0, 130.81, 146.83, 164.81, 196.0, 164.81,
+  146.83, 146.83, 220.0, 146.83, 196.0, 196.0, 246.94, 196.0,
+  174.61, 164.81, 146.83, 130.81, 146.83, 146.83, 220.0, 146.83,
 ];
 
 class ChiptuneSoundEngine {
@@ -144,13 +159,28 @@ class ChiptuneSoundEngine {
     if (typeof window === "undefined") return;
     if (this.bgmTimer !== null) return;
     this.bgmStep = 0;
-    const stepMs = this.bgmTrack === "paperboy" ? 140 : 155;
+    const stepMs =
+      this.bgmTrack === "paperboy"
+        ? 140
+        : this.bgmTrack === "classic"
+        ? 145
+        : 155;
     this.bgmTimer = window.setInterval(() => {
       if (this.muted || !this.bgmEnabled || !this.bgmPlaying) return;
       if (!this.ctx || !this.masterGain || this.ctx.state !== "running") return;
 
-      const leadArr = this.bgmTrack === "paperboy" ? PAPERBOY_LEAD : TAPPER_LEAD;
-      const bassArr = this.bgmTrack === "paperboy" ? PAPERBOY_BASS : TAPPER_BASS;
+      const leadArr =
+        this.bgmTrack === "paperboy"
+          ? PAPERBOY_LEAD
+          : this.bgmTrack === "classic"
+          ? CLASSIC_LEAD
+          : TAPPER_LEAD;
+      const bassArr =
+        this.bgmTrack === "paperboy"
+          ? PAPERBOY_BASS
+          : this.bgmTrack === "classic"
+          ? CLASSIC_BASS
+          : TAPPER_BASS;
       const now = this.ctx.currentTime;
       const leadFreq = leadArr[this.bgmStep % leadArr.length];
       const bassFreq = bassArr[this.bgmStep % bassArr.length];
@@ -362,6 +392,50 @@ class ChiptuneSoundEngine {
     this.tone(659.25, "square", now, 0.05, 0.08);
     this.tone(880, "square", now + 0.045, 0.08, 0.085);
     this.tone(1318.51, "triangle", now + 0.095, 0.12, 0.085);
+  }
+
+  // === CLASSIC RUNTIME.JS ENGINE SFX BRIDGE ===
+  public playEngineSfx(name: string, note = 0): void {
+    if (this.muted) return;
+    this.unlock();
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const pitchMult =
+      note !== 0 ? Math.pow(2, Math.max(-12, Math.min(12, note)) / 12) : 1;
+
+    switch (name) {
+      case "jump":
+        this.tone(280 * pitchMult, "square", now, 0.09, 0.08, 640 * pitchMult);
+        break;
+      case "coin":
+        this.tone(987.77 * pitchMult, "square", now, 0.05, 0.075);
+        this.tone(1318.51 * pitchMult, "square", now + 0.045, 0.095, 0.08);
+        break;
+      case "powerup":
+        this.tone(523.25 * pitchMult, "square", now, 0.055, 0.08);
+        this.tone(659.25 * pitchMult, "square", now + 0.05, 0.055, 0.085);
+        this.tone(783.99 * pitchMult, "square", now + 0.1, 0.06, 0.09);
+        this.tone(1046.5 * pitchMult, "triangle", now + 0.155, 0.16, 0.095);
+        break;
+      case "shoot":
+        this.tone(860 * pitchMult, "square", now, 0.055, 0.065, 240 * pitchMult);
+        break;
+      case "hit":
+        this.noise(now, 0.12, 0.11, 1400);
+        this.tone(210 * pitchMult, "sawtooth", now, 0.14, 0.095, 85 * pitchMult);
+        break;
+      case "explode":
+        this.noise(now, 0.22, 0.14, 950);
+        this.tone(160 * pitchMult, "sawtooth", now, 0.18, 0.1, 52 * pitchMult);
+        break;
+      case "win":
+        this.playWaveClear();
+        break;
+      case "select":
+      default:
+        this.tone(620 * pitchMult, "square", now, 0.045, 0.065, 920 * pitchMult);
+        break;
+    }
   }
 
   private tone(

@@ -3,7 +3,10 @@ import "./styles/arcade.css";
 import { ArcadeHub } from "./components/ArcadeHub";
 import { TapperGame } from "./games/tapper/TapperGame";
 import { PaperboyGame } from "./games/paperboy/PaperboyGame";
-import { getGameMeta, type GameId } from "./games/catalog";
+import { ClassicCartGame } from "./games/classics/ClassicCartGame";
+import { CLASSIC_CARTS } from "./games/classics/registry";
+import { isClassicGameId } from "./games/classics/types";
+import { ARCADE_CATALOG, getGameMeta, type GameId } from "./games/catalog";
 import {
   fetchLeaderboard,
   getLeaderboardSync,
@@ -13,7 +16,12 @@ import {
 import { fetchMapsStatus } from "./lib/mapsClient";
 import { soundEngine } from "./shared/sound";
 
-type CabinetView = "hub" | "tapper" | "paperboy";
+type CabinetView = "hub" | GameId;
+
+const BUILT_FILTER_CYCLE: readonly (GameId | "all")[] = [
+  "all",
+  ...ARCADE_CATALOG.filter((g) => g.built).map((g) => g.id),
+];
 
 export const App: React.FC = () => {
   const [view, setView] = useState<CabinetView>("hub");
@@ -36,17 +44,15 @@ export const App: React.FC = () => {
     onTitleAction: () => void;
   } | null>(null);
 
-  const refreshLeaderboard = useCallback(
-    async (filter: GameId | "all") => {
-      const scores = await fetchLeaderboard(filter, 5);
-      setHighScores(scores);
-    },
-    []
-  );
+  const refreshLeaderboard = useCallback(async (filter: GameId | "all") => {
+    const scores = await fetchLeaderboard(filter, 5);
+    setHighScores(scores);
+  }, []);
 
-  // Sync leaderboard filter to the active game (or cross-game All when on Hub)
+  // Sync leaderboard filter to the active game (or selected Hub filter)
   useEffect(() => {
-    const targetFilter: GameId | "all" = view === "hub" ? leaderboardFilter : view;
+    const targetFilter: GameId | "all" =
+      view === "hub" ? leaderboardFilter : view;
     setHighScores(getLeaderboardSync(targetFilter, 5));
     void refreshLeaderboard(targetFilter);
   }, [view, leaderboardFilter, refreshLeaderboard]);
@@ -57,7 +63,9 @@ export const App: React.FC = () => {
   }, []);
 
   const handleLaunchGame = useCallback((gameId: GameId) => {
-    if (gameId === "tapper" || gameId === "paperboy") {
+    const meta = getGameMeta(gameId);
+    if (meta.built) {
+      setGameDeck(null);
       setView(gameId);
     }
   }, []);
@@ -76,6 +84,13 @@ export const App: React.FC = () => {
   }, [view, leaderboardFilter, refreshLeaderboard]);
 
   const activeMeta = view === "hub" ? null : getGameMeta(view);
+  const activeClassicCart =
+    view !== "hub" && isClassicGameId(view) ? CLASSIC_CARTS[view] : null;
+
+  const filterLabel =
+    leaderboardFilter === "all"
+      ? "ALL\nTOP 5"
+      : `${getGameMeta(leaderboardFilter).shortTag}\nTOP 5`;
 
   return (
     <main className="arcade-room">
@@ -109,23 +124,18 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 className="hs-filter-btn"
-                title="Cycle leaderboard filter: All Games / Tapper / Paperboy"
+                title="Cycle leaderboard filter across All Games and playable cartridges"
                 onClick={() => {
                   soundEngine.playHubSelect();
-                  setLeaderboardFilter((prev) =>
-                    prev === "all"
-                      ? "tapper"
-                      : prev === "tapper"
-                      ? "paperboy"
-                      : "all"
-                  );
+                  setLeaderboardFilter((prev) => {
+                    const idx = BUILT_FILTER_CYCLE.indexOf(prev);
+                    return BUILT_FILTER_CYCLE[
+                      (idx + 1) % BUILT_FILTER_CYCLE.length
+                    ];
+                  });
                 }}
               >
-                {leaderboardFilter === "all"
-                  ? "ALL\nTOP 5"
-                  : leaderboardFilter === "tapper"
-                  ? "TAPPER\nTOP 5"
-                  : "PAPER\nTOP 5"}
+                {filterLabel}
               </button>
             ) : (
               <>
@@ -160,7 +170,7 @@ export const App: React.FC = () => {
           </ol>
         </section>
 
-        {/* Active CRT View: Hub OR Tapper OR Paperboy */}
+        {/* Active CRT View: Hub OR Tapper OR Paperboy OR Adapted Classic Cartridge */}
         {view === "hub" && (
           <ArcadeHub
             unlockedModules={unlockedModules}
@@ -182,6 +192,18 @@ export const App: React.FC = () => {
 
         {view === "paperboy" && (
           <PaperboyGame
+            highScores={highScores}
+            scanlinesOn={scanlinesOn}
+            onScoreSubmitted={handleScoreSubmitted}
+            onBackToHub={handleReturnToHub}
+            onDeckStateChange={setGameDeck}
+          />
+        )}
+
+        {activeClassicCart && (
+          <ClassicCartGame
+            key={activeClassicCart.gameId}
+            cart={activeClassicCart}
             highScores={highScores}
             scanlinesOn={scanlinesOn}
             onScoreSubmitted={handleScoreSubmitted}
@@ -214,7 +236,7 @@ export const App: React.FC = () => {
                   <span className="key-cap">SPACE</span> SLIDE 5★
                 </span>
               </>
-            ) : (
+            ) : view === "paperboy" ? (
               <>
                 <span className="key-badge">
                   <span className="key-cap">← →</span> STEER
@@ -226,7 +248,15 @@ export const App: React.FC = () => {
                   <span className="key-cap">SPACE</span> TOSS NAP
                 </span>
               </>
-            )}
+            ) : activeClassicCart ? (
+              <>
+                {activeClassicCart.controls.keys.map((item) => (
+                  <span key={item.cap} className="key-badge">
+                    <span className="key-cap">{item.cap}</span> {item.label}
+                  </span>
+                ))}
+              </>
+            ) : null}
           </div>
 
           <div className="deck-actions">
