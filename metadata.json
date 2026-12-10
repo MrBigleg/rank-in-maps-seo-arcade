@@ -1,0 +1,8 @@
+{
+  "name": "Rank-in-Maps 5-Star Tapper Arcade",
+  "description": "1983 retro pixel-art arcade clone of classic Tapper starring Agent Gabriel for Rank-in-Maps.com.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

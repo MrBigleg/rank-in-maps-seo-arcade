@@ -1,0 +1,502 @@
+/* 1983 Rank-in-Maps Tapper Arcade Cabinet Aesthetic — Dark Navy, Teal & Gold */
+
+:root {
+  --navy-void: #030712;
+  --navy-deep: #060e20;
+  --navy-cab: #0b1836;
+  --navy-panel: #102349;
+  --teal-dark: #0b4f5c;
+  --teal-mid: #0d9488;
+  --teal-bright: #2dd4bf;
+  --teal-glow: #99f6e4;
+  --gold-dark: #92400e;
+  --gold-mid: #d97706;
+  --gold-bright: #fbbf24;
+  --gold-glow: #fef08a;
+  --cream: #f8fafc;
+  --muted: #94a3b8;
+  --pixel-font: "Press Start 2P", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    #0e2245 0%,
+    #060d1e 55%,
+    #02050d 100%
+  );
+  color: var(--cream);
+  font-family: var(--pixel-font);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+.arcade-room {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+}
+
+/* Upright 1983 Arcade Cabinet Frame */
+.arcade-cabinet {
+  position: relative;
+  width: min(860px, 100%);
+  height: min(100%, 840px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 12px;
+  background: linear-gradient(180deg, #0d1d40 0%, #071229 50%, #091733 100%);
+  border: 3px solid var(--teal-mid);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px #020617,
+    0 0 0 5px var(--gold-dark),
+    0 0 40px rgba(20, 184, 166, 0.25),
+    0 24px 60px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(153, 246, 228, 0.25);
+}
+
+/* Gold & Teal Side Pin-Striping */
+.arcade-cabinet::before,
+.arcade-cabinet::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--gold-bright),
+    var(--teal-bright),
+    var(--gold-bright)
+  );
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.arcade-cabinet::before {
+  left: 5px;
+}
+
+.arcade-cabinet::after {
+  right: 5px;
+}
+
+/* Illuminated 1983 Top Marquee */
+.cabinet-marquee {
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: linear-gradient(
+    180deg,
+    #132a58 0%,
+    #0a1a3a 55%,
+    #102550 100%
+  );
+  border: 2px solid var(--gold-bright);
+  border-radius: 8px;
+  box-shadow:
+    0 0 18px rgba(251, 191, 36, 0.25),
+    inset 0 0 14px rgba(45, 212, 191, 0.16);
+}
+
+.marquee-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.marquee-title {
+  font-size: clamp(11px, 2vw, 16px);
+  color: var(--gold-glow);
+  letter-spacing: 0.04em;
+  text-shadow:
+    2px 2px 0 var(--gold-dark),
+    0 0 10px rgba(254, 240, 138, 0.55);
+}
+
+.marquee-sub {
+  font-size: clamp(7px, 1.15vw, 9px);
+  color: var(--teal-bright);
+  letter-spacing: 0.05em;
+}
+
+.marquee-stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(10px, 1.6vw, 14px);
+  color: var(--gold-bright);
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+}
+
+/* Top High-Score Table Bar */
+.highscore-strip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  background: #050c1d;
+  border: 2px solid var(--teal-dark);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.highscore-heading {
+  flex-shrink: 0;
+  font-size: clamp(7px, 1.05vw, 8px);
+  color: var(--gold-bright);
+  letter-spacing: 0.04em;
+  padding-right: 10px;
+  border-right: 2px solid var(--teal-dark);
+  line-height: 1.4;
+}
+
+.highscore-list {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  list-style: none;
+}
+
+.highscore-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: rgba(16, 35, 73, 0.55);
+  border: 1px solid rgba(45, 212, 191, 0.18);
+  font-size: clamp(6.5px, 0.95vw, 8px);
+}
+
+.highscore-item.top-rank {
+  background: rgba(146, 64, 14, 0.28);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.hs-rank-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--teal-glow);
+}
+
+.highscore-item.top-rank .hs-rank-name {
+  color: var(--gold-glow);
+}
+
+.hs-score {
+  color: var(--cream);
+  letter-spacing: 0.03em;
+}
+
+/* CRT Screen Bezel */
+.crt-bezel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #030814;
+  border: 3px solid #162e59;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(45, 212, 191, 0.25);
+  overflow: hidden;
+}
+
+.crt-viewport {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid var(--teal-dark);
+  box-shadow:
+    0 0 24px rgba(13, 148, 136, 0.28),
+    inset 0 0 18px rgba(0, 0, 0, 0.65);
+  background: #050b18;
+  cursor: pointer;
+}
+
+.crt-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Optional Authentic 1983 CRT Scanlines & Phosphor Vignette */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.22) 3px,
+      rgba(0, 0, 0, 0.22) 4px
+    ),
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0) 64%,
+      rgba(2, 6, 20, 0.48) 100%
+    );
+}
+
+/* High Score Initials Entry Modal inside CRT */
+.initials-modal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 7, 18, 0.78);
+  z-index: 20;
+  padding: 16px;
+}
+
+.initials-card {
+  width: min(350px, 92%);
+  padding: 18px 16px;
+  background: #0a162e;
+  border: 3px solid var(--gold-bright);
+  border-radius: 8px;
+  box-shadow:
+    0 0 28px rgba(251, 191, 36, 0.35),
+    inset 0 0 0 2px var(--teal-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.initials-title {
+  font-size: 12px;
+  color: var(--gold-glow);
+  text-shadow: 2px 2px 0 var(--gold-dark);
+}
+
+.initials-sub {
+  font-size: 8px;
+  color: var(--teal-bright);
+  line-height: 1.6;
+}
+
+.initials-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.initials-input {
+  width: 96px;
+  padding: 10px 8px;
+  text-align: center;
+  font-family: var(--pixel-font);
+  font-size: 16px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: #030712;
+  color: var(--gold-glow);
+  border: 2px solid var(--teal-bright);
+  border-radius: 6px;
+  outline: none;
+}
+
+.initials-input:focus {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+
+/* Bottom Control Deck */
+.cabinet-deck {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, #102349 0%, #08142c 100%);
+  border: 2px solid var(--teal-dark);
+  border-radius: 8px;
+}
+
+.deck-controls-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 8px;
+  color: var(--muted);
+}
+
+.key-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cream);
+}
+
+.key-cap {
+  padding: 3px 6px;
+  background: #050c1d;
+  border: 1.5px solid var(--teal-bright);
+  border-radius: 4px;
+  color: var(--gold-glow);
+  font-size: 7.5px;
+}
+
+.deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arcade-btn {
+  appearance: none;
+  font-family: var(--pixel-font);
+  font-size: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 2px solid var(--teal-mid);
+  background: #07152f;
+  color: var(--teal-glow);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+  min-height: 34px;
+}
+
+.arcade-btn:hover {
+  background: #0d2652;
+  border-color: var(--teal-bright);
+}
+
+.arcade-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.arcade-btn.gold {
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  border-color: var(--gold-glow);
+  color: #060d1e;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+}
+
+.arcade-btn.gold:hover {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+}
+
+.arcade-btn.active {
+  border-color: var(--gold-bright);
+  color: var(--gold-glow);
+}
+
+/* Mobile / Touch Arcade Pad */
+.touch-deck {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px 2px;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(2, 42px);
+  gap: 5px;
+}
+
+.touch-key {
+  font-family: var(--pixel-font);
+  font-size: 11px;
+  background: #0d2147;
+  color: var(--teal-glow);
+  border: 2px solid var(--teal-bright);
+  border-radius: 8px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.touch-key:active {
+  background: var(--teal-mid);
+  color: #030712;
+}
+
+.touch-serve-btn {
+  flex: 1;
+  max-width: 190px;
+  height: 76px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  line-height: 1.45;
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #050b18;
+  border: 3px solid var(--gold-glow);
+  border-radius: 12px;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.touch-serve-btn:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .arcade-room {
+    padding: 4px;
+  }
+  .arcade-cabinet {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .highscore-heading {
+    display: none;
+  }
+  .deck-controls-legend {
+    display: none;
+  }
+  .touch-deck {
+    display: flex;
+  }
+}
